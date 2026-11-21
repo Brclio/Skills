@@ -9,8 +9,9 @@
 5. Detect existing burned-in captions, multiple languages, sensitive UI, QR codes, account names, and private notifications for placement and review. Detection does not authorize masking, blurring, cropping, or redaction.
 6. Extract representative frames: opening, ending, each major visual change, desktop/UI operation, phone operation, person, and result/proof screens.
 7. Resolve `cover_mode` plus the cover evidence and style anchors using `covers.md`. Default a new full-pipeline video to `house-creative`.
+8. Record the upright display width and height after resolving pixel aspect ratio and rotation. When display height exceeds display width, plan one portrait master for 微信视频号、小红书、抖音 and one shared set of three full-length 16:9 candidates (A, B and C) for 哔哩哔哩 and YouTube. Read [the portrait-to-landscape brief](portrait-to-landscape.md) for those candidates. Square and landscape sources retain the single source-aspect master by default. Apply explicit user overrides to the planned deliverables.
 
-Gate: the source is uniquely identified, fully decodable, protected from overwrite, the cover mode and evidence/style anchors are recorded, and the final composition is configured to read the original media rather than a review proxy.
+Gate: the source is uniquely identified, fully decodable and protected from overwrite. Record the output plan and cover anchors. Each final composition must read the original media.
 
 ## B. Fact matrix
 
@@ -49,20 +50,22 @@ Gate: `opening_identity_status` is `confirmed` or `not_present`; a confirmed ide
 
 ## D. Composition and review render
 
+The default route is described below. When the user specifies a different set, build, verify and deliver only those outputs.
+
 1. Create chapters from content, not from a fixed count or duration template.
-2. Build the exact default visual system described in `approved-edit-preset.md`: centered low bilingual captions, short-lived extreme-top-left chapter cards, and a duration-weighted segmented progress rail tight to the bottom edge.
-3. Keep the approved anchors stable. Prefer narrowing or rewrapping a caption before moving it; do not move the chapter card to the center or bottom. Record any necessary exception caused by a genuine critical-content collision.
-4. Generate review frames before the full render. Include opening, every chapter boundary, the first frame after each layout switch, dense captions, phone/desktop scenes, last two seconds, and final frame.
+2. Build the source-aspect master with the centered low bilingual captions, brief extreme-top-left chapter cards and bottom-aligned segmented progress specified in [the approved edit preset](approved-edit-preset.md). Preserve its anchors; first narrow or rewrap captions to free critical content. Record any unavoidable collision adjustment.
+3. Under the default portrait route, develop A, B and C as independent full-program compositions using [the landscape guidance](portrait-to-landscape.md). Derive the photographic evidence, placement of the live picture, surrounding graphics, cue styling and motion for each from this video. All three use the same program order, source sound, bilingual cue timings and chapter boundaries as the portrait master.
+4. Generate review frames for every planned composition before its full render. Include the opening, every chapter boundary, the first frame after each layout switch, dense captions, phone/desktop scenes when present, the last two seconds and the final frame.
 5. Inspect those frames at full size and at likely phone-feed size.
 
-Gate: progress is visibly bottom-aligned, subtitles match the approved low centered position, chapter cards remain compact and top-left, key controls and faces remain clear, every glyph renders, and the final progress state reaches 100%. Follow the active editing skill's preview-approval requirement before final render; a preview-only request never authorizes a master render.
+Gate: check the source-aspect master against its approved anchors. In each portrait-derived landscape composition, check the designed caption positions, framing, evidence-to-speech alignment, motion and chapter/progress behavior. Every version must preserve bilingual readability, keep important action visible and reach its final progress state. Follow the active editing skill’s preview requirements. In the default portrait package, use previews to correct the planned compositions and deliver all three completed landscape candidates for the user's choice. Honor an explicitly preview-only request.
 
-## E. Source-fidelity master and verification
+## E. Masters and verification
 
-1. Render from the original source at the original display resolution, frame rate, orientation, and color intent.
-2. Preserve the source audio stream when technically possible; otherwise use high-quality audio encoding without changing sample rate or channels.
-3. Run `scripts/media_qa.py` on the source and master only, with `--full --fail-on-unexpected-black`, and save the provisional result as `video-qa.json`. Omit the fail flag only for an intentional new black transition and document that exception.
-4. Compare fine UI text and other high-frequency detail against the source at 100% scale in regions without overlays.
+1. Render the source-aspect master at the original display resolution and orientation. If a verified portrait master already exists and this run adds landscape versions, retain it byte-for-byte. Render each complete 16:9 candidate from the original media at its planned landscape canvas. Match source cadence, duration, depth and color intent throughout.
+2. Preserve source audio streams when technically possible. Where re-encoding is required, maintain sample rate, channel layout and high quality.
+3. Run `scripts/media_qa.py` with `--full --fail-on-unexpected-black` on the source and source-aspect master; save `video-qa.json`. For each portrait-derived candidate, use the landscape canvas check and a separate QA report as specified in [QA and delivery](qa-and-delivery.md). Document any intentional new black transition before accepting it.
+4. Compare fine detail in unobstructed regions, including source imagery at its intended display scale in each landscape composition. Inspect encoded frames and transitions from every final file.
 5. Review unexpected black frames against the source rather than treating every intentional black scene as a failure.
 
 Gate: no decode error, no unexplained duration drift beyond roughly one source frame, no unintended black/frozen tail, and no material clarity or color regression.
@@ -70,10 +73,10 @@ Gate: no decode error, no unexplained duration drift beyond roughly one source f
 ## F. Covers, platform package, and handoff
 
 1. Produce covers only after `cover_mode`, the fact matrix, and usable source frames are ready. In `house-creative`, use the approved cover preset and current evidence; in preservation modes, change only what the user authorized.
-2. Generate platform copy only after final filenames and chapter timestamps are stable. Browse current official guidance and current same-topic/same-format examples, record the research date and direct links, then derive high-click-potential titles, native copy, tag clusters, comments, and chapters without promising virality.
-3. Run `scripts/validate_publishing.py <markdown> --json-out <project>/publishing-qa.json` and fix every hard failure.
-4. Re-run `scripts/media_qa.py --full --fail-on-unexpected-black` with the same unchanged master, all three covers, and the validated publishing Markdown. Save this whole-package result as `qa-report.json`.
+2. Generate platform copy only after final filenames and chapter timestamps are stable. For the default portrait package, list the portrait master in each of its three platform sections and the same three selectable landscape files for both 哔哩哔哩 and YouTube. Keep the cover mapping separate from the video mapping. Browse current official guidance and comparable works, record the research date and direct links, then derive native copy, titles, tags, comments and chapters.
+3. Validate the publishing Markdown using the package-specific invocation in [QA and delivery](qa-and-delivery.md). Fix every hard failure.
+4. Re-run `scripts/media_qa.py --full --fail-on-unexpected-black` on the source-aspect master with the finished covers and validated publishing Markdown when these are in scope. If only a derivative was requested, check the delivered derivative with its declared canvas. Save `qa-report.json` and verify the separate reports for every planned landscape output as described in [QA and delivery](qa-and-delivery.md).
 5. Verify all final files, write the delivery report, and keep failed variants outside the final delivery locations.
 6. Return absolute clickable file paths and show the three cover images inline.
 
-Gate: the final package contains the master video, three SRTs, three exact-size covers, a market-researched five-platform Markdown, publishing QA report, whole-package QA report, and retained editable project. “Video complete” alone is not full-pipeline completion.
+Gate: the final package contains every planned and verified full-length master, three SRTs, three exact-size covers, market-researched five-platform Markdown, QA reports and retained editable compositions. In a default portrait run, all four playable files must be available together before requesting the user's selection.

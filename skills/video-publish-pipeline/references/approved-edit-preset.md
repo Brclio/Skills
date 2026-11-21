@@ -1,10 +1,12 @@
 # Approved edit preset
 
-This is the default house preset for future `video-publish-pipeline` runs. It reproduces the user's approved final tutorial look while keeping all topic-specific text, timings, chapters, and claims derived from the current source.
+This preset defines the default **source-aspect master**. It reproduces the user's approved tutorial look while keeping all text, timings, chapters and claims grounded in the current source. The token tables, anchors and layer numbers below apply to this master.
+
+When upright source display height exceeds width, keep this preset for the portrait master shared by 微信视频号、小红书 and 抖音. Also build all three full-length 16:9 alternatives A, B and C as a shared selection for 哔哩哔哩 and YouTube. Follow [the portrait-to-landscape guidance](portrait-to-landscape.md) for each candidate’s own live-picture placement, side graphics, typography and motion. Carry over the original program and sound, Chinese-first bilingual cues and verified chapter times. Check each landscape composition against its own geometry. Landscape and square sources use the source-aspect master by default.
 
 ## Scope and scaling
 
-- The exact base canvas is 3840×2160 landscape. Preserve the source canvas; do not crop, stretch, upscale, or downscale merely to fit the preset.
+- The exact design reference canvas is 3840×2160 landscape. In the source-aspect master, preserve the source canvas and scale only the preset to fit.
 - For another 16:9 landscape source, use `sx = output_width / 3840` and `sy = output_height / 2160`; these are equal for exact 16:9. Scale horizontal positions and widths with `sx`, and vertical positions, heights, fonts, radii, and shadows with `sy`. Round consistently, then recompute the alignment equalities below instead of rounding every dependent value independently.
 - For materially non-16:9 footage, preserve the palette, type hierarchy, extreme-top-left chapter anchor, horizontally centered captions, and bottom-aligned progress behavior. Recompute widths from safe regions and require full-size review; never force a 16:9 crop.
 - These tokens are defaults. A user instruction can override them. A genuine content collision may justify the narrowest possible exception, which must be documented.
@@ -103,6 +105,6 @@ Do not replace this with neon, cyan, blue-purple gradients, glassmorphism, glow,
 - Do not add privacy masks, blur, censor bars, redactions, or privacy-driven crops unless the user explicitly names what to conceal.
 - Record the design attribution in the editable project and delivery report: adapted from ESTHER不二 / esthersjw `esther-design-system`, CC BY-NC-SA 4.0. Commercial use requires rights confirmation.
 
-## Required visual proof
+## Required visual proof for the source-aspect preset
 
 Before final render, inspect the opening, every chapter start and post-card frame, dense subtitles, every layout exception, the last two seconds, and the final frame. Confirm exact anchor behavior, no caption/progress collision, readable glyphs, rail within the bottom 1%, and 100% final progress. Repeat the same inspection on frames extracted from the encoded master.

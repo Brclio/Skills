@@ -125,6 +125,27 @@ def display_geometry(video: dict[str, Any] | None) -> tuple[float | None, float 
     return display_width, display_height, display_width / display_height
 
 
+def landscape_size(request: str, source: dict[str, Any]) -> tuple[int, int]:
+    display_width = source["square_pixel_display_width"]
+    display_height = source["square_pixel_display_height"]
+    if not (display_width and display_height and 0 < display_width < display_height):
+        raise ValueError("--landscape-canvas requires a portrait source after applying rotation and pixel aspect ratio")
+    if request == "auto":
+        width, height = round(display_height), round(display_width)
+        if (width * 9 != height * 16
+                or not math.isclose(width, display_height, rel_tol=0, abs_tol=1e-6)
+                or not math.isclose(height, display_width, rel_tol=0, abs_tol=1e-6)):
+            raise ValueError("auto requires a 9:16 source with integral display dimensions; specify --landscape-canvas WIDTHxHEIGHT")
+    else:
+        match = re.fullmatch(r"([1-9][0-9]*)[xX]([1-9][0-9]*)", request)
+        if not match:
+            raise ValueError("--landscape-canvas expects auto or WIDTHxHEIGHT")
+        width, height = map(int, match.groups())
+        if width * 9 != height * 16:
+            raise ValueError("--landscape-canvas WIDTHxHEIGHT must be exactly 16:9")
+    return width, height
+
+
 def summary(path: Path, data: dict[str, Any]) -> dict[str, Any]:
     video = stream(data, "video")
     audio = stream(data, "audio")
@@ -228,6 +249,11 @@ def main() -> int:
     parser.add_argument("--cover-4x3", type=Path)
     parser.add_argument("--publishing-md", type=Path)
     parser.add_argument("--json-out", type=Path)
+    parser.add_argument(
+        "--landscape-canvas", metavar="auto|WIDTHxHEIGHT",
+        help="Validate a native square-pixel 16:9 output from a portrait source. "
+             "Use auto to transpose a 9:16 source's display dimensions, or specify the expected canvas.",
+    )
     parser.add_argument("--full", action="store_true", help="Fully decode source and output and compare black intervals")
     parser.add_argument("--fail-on-unexpected-black", action="store_true")
     parser.add_argument("--black-min-duration", type=float, default=0.10)
@@ -288,39 +314,48 @@ def main() -> int:
     ov = output_summary["video"]
     sa = source_summary["audio"]
     oa = output_summary["audio"]
+    canvas = None
+    if args.landscape_canvas is not None and sv:
+        try:
+            canvas = landscape_size(args.landscape_canvas, sv)
+        except ValueError as exc:
+            parser.error(str(exc))
     add("source_video_stream", sv is not None, "present", "present" if sv else "missing")
     add("output_video_stream", ov is not None, "present", "present" if ov else "missing")
     add("video_stream_count", output_summary["video_stream_count"] == source_summary["video_stream_count"], source_summary["video_stream_count"], output_summary["video_stream_count"], severity="warning")
     add("audio_stream_count", output_summary["audio_stream_count"] == source_summary["audio_stream_count"], source_summary["audio_stream_count"], output_summary["audio_stream_count"])
     if sv and ov:
+        coded = {"width": canvas[0], "height": canvas[1], "rotation": 0} if canvas else sv
+        coded_severity = "error" if canvas else "warning"
         for key in ("width", "height", "rotation"):
-            add(f"video_coded_{key}", ov.get(key) == sv.get(key), sv.get(key), ov.get(key), severity="warning")
-        source_sar = aspect_number(sv.get("sample_aspect_ratio")) or 1.0
+            add(f"video_coded_{key}", ov.get(key) == coded.get(key), coded.get(key), ov.get(key), severity=coded_severity)
+        expected_sar = 1.0 if canvas else (aspect_number(sv.get("sample_aspect_ratio")) or 1.0)
         output_sar = aspect_number(ov.get("sample_aspect_ratio")) or 1.0
-        add("video_coded_sample_aspect_ratio", math.isclose(source_sar, output_sar, rel_tol=0.0, abs_tol=0.000001), source_sar, output_sar, severity="warning")
+        add("video_coded_sample_aspect_ratio", math.isclose(expected_sar, output_sar, rel_tol=0.0, abs_tol=0.000001), expected_sar, output_sar, severity=coded_severity)
         for key in ("pix_fmt", "field_order"):
             add(f"video_{key}", ov.get(key) == sv.get(key), sv.get(key), ov.get(key))
         geometry_keys = ("square_pixel_display_width", "square_pixel_display_height")
+        expected_geometry = dict(zip(geometry_keys, canvas)) if canvas else {key: sv.get(key) for key in geometry_keys}
         geometry_ok = all(
-            sv.get(key) is not None
+            expected_geometry[key] is not None
             and ov.get(key) is not None
-            and math.isclose(float(sv[key]), float(ov[key]), rel_tol=0.0, abs_tol=0.5)
+            and math.isclose(float(expected_geometry[key]), float(ov[key]), rel_tol=0.0, abs_tol=0.5)
             for key in geometry_keys
         )
         add(
             "video_display_geometry",
             geometry_ok,
-            {key: sv.get(key) for key in geometry_keys},
+            expected_geometry,
             {key: ov.get(key) for key in geometry_keys},
         )
-        source_dar = sv.get("derived_display_aspect_ratio")
+        expected_dar = 16 / 9 if canvas else sv.get("derived_display_aspect_ratio")
         output_dar = ov.get("derived_display_aspect_ratio")
-        dar_ok = source_dar is not None and output_dar is not None and math.isclose(source_dar, output_dar, rel_tol=0.0, abs_tol=0.001)
-        add("video_display_aspect_ratio", dar_ok, source_dar, output_dar)
+        dar_ok = expected_dar is not None and output_dar is not None and math.isclose(expected_dar, output_dar, rel_tol=0.0, abs_tol=0.001)
+        add("video_display_aspect_ratio", dar_ok, expected_dar, output_dar)
         source_fps = sv.get("fps")
         output_fps = ov.get("fps")
         fps_ok = source_fps is not None and output_fps is not None and math.isclose(source_fps, output_fps, rel_tol=0.0, abs_tol=args.fps_tolerance)
-        add("video_fps", fps_ok, source_fps, output_fps, severity="warning" if sv.get("frame_rate_mode") == "vfr" else "error")
+        add("video_fps", fps_ok, source_fps, output_fps, severity="warning" if not canvas and sv.get("frame_rate_mode") == "vfr" else "error")
         add(
             "video_frame_rate_mode",
             sv.get("frame_rate_mode") == ov.get("frame_rate_mode"),
@@ -337,7 +372,7 @@ def main() -> int:
 
     add("audio_presence", (sa is None and oa is None) or (sa is not None and oa is not None), bool(sa), bool(oa))
     if sa and oa:
-        add("audio_sample_rate", oa.get("sample_rate") == sa.get("sample_rate"), sa.get("sample_rate"), oa.get("sample_rate"), severity="warning")
+        add("audio_sample_rate", oa.get("sample_rate") == sa.get("sample_rate"), sa.get("sample_rate"), oa.get("sample_rate"), severity="error" if canvas else "warning")
         add("audio_channels", oa.get("channels") == sa.get("channels"), sa.get("channels"), oa.get("channels"))
 
     source_duration = source_summary["duration_seconds"]
@@ -474,6 +509,8 @@ def main() -> int:
         "failure_count": len(failures),
         "warning_count": len(warnings),
     }
+    if canvas:
+        report["settings"]["landscape_canvas"] = {"requested": args.landscape_canvas, "width": canvas[0], "height": canvas[1]}
     rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.json_out:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)

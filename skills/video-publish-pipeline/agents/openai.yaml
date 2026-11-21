@@ -1,4 +1,4 @@
 interface:
   display_name: "视频全流程发布包"
-  short_description: "给一个视频，交付固定剪辑、三比例封面与五平台发布素材"
-  default_prompt: "使用 $video-publish-pipeline 完整处理这个视频，交付固定样式成片、中英字幕、三比例封面、五平台高点击潜力发布 Markdown 与全部质检报告。"
+  short_description: "制作五平台发布包，竖屏素材默认交付竖版和三款全长横版供挑选"
+  default_prompt: "使用 $video-publish-pipeline 完整处理这个视频，按画幅交付成片、中英字幕、三比例封面、五平台发布文案和质检报告。竖屏素材保留竖版，并为哔哩哔哩和 YouTube 按内容设计三款完整横版供我挑选。"

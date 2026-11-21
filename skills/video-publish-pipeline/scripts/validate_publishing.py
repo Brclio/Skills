@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import filecmp
 import json
 import re
 from datetime import datetime, timezone
@@ -53,15 +54,51 @@ def timestamp_seconds(match: re.Match[str]) -> int:
     return int(first) * 3600 + int(second) * 60 + int(third)
 
 
+def video_files(block: str) -> set[Path]:
+    # Angle-bracket link targets also work for local filenames with spaces or parentheses.
+    targets = re.findall(r"\]\(<([^>\n]+)>\)|\]\((/[^()\n]+)\)", block)
+    return {Path(a or b).resolve() for a, b in targets if Path(a or b).is_absolute()}
+
+
+def validate_video_routing(markdown: str, masters: list[Path]) -> list[dict[str, Any]]:
+    issues = []
+    portrait, *landscape = [p.resolve() for p in masters]
+    checked = []
+    for path in (portrait, *landscape):
+        if not path.is_file() or path.stat().st_size == 0:
+            issues.append(issue("error", "video_missing", f"missing or empty full-length master: {path}"))
+            continue
+        if any(path.samefile(other) or filecmp.cmp(path, other, shallow=False) for other in checked):
+            issues.append(issue("error", "duplicate_master", f"same video file or identical bytes used in multiple slots: {path}"))
+        checked.append(path)
+
+    for platform in PLATFORMS:
+        mapping = subsection(section(markdown, platform) or "", ("发布视频",)) or ""
+        wide = platform in ("哔哩哔哩", "YouTube")
+        expected = set(landscape) if wide else {portrait}
+        if video_files(mapping) != expected:
+            issues.append(issue("error", "video_mapping", "upload links do not match the expected full-length masters", platform))
+        if wide:
+            pending = "待选" in mapping
+            chosen = [line for line in mapping.splitlines() if "已选" in line]
+            if pending == bool(chosen) or (chosen and len(video_files("\n".join(chosen)) & expected) != 1):
+                issues.append(issue("error", "video_selection", "mark 待选 or link one chosen master on the 已选 line", platform))
+    return issues
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("markdown", type=Path)
     parser.add_argument("--json-out", type=Path)
     parser.add_argument("--min-source-urls", type=int, default=5)
+    parser.add_argument("--portrait-package", type=Path, nargs=4, metavar=("PORTRAIT", "A", "B", "C"),
+                        help="Validate the default portrait package and each platform's upload-file links")
     args = parser.parse_args()
 
-    if args.json_out is not None and args.json_out.resolve() == args.markdown.resolve():
-        parser.error("--json-out must not overwrite the Markdown input")
+    if args.json_out is not None:
+        for source in [args.markdown, *(args.portrait_package or [])]:
+            if args.json_out.resolve() == source.resolve() or (args.json_out.exists() and source.exists() and args.json_out.samefile(source)):
+                parser.error("--json-out must not overwrite an input")
 
     issues: list[dict[str, Any]] = []
     if not args.markdown.is_file():
@@ -140,6 +177,9 @@ def main() -> int:
                 if not valid:
                     issues.append(issue("error", "chapters", "need at least three ascending chapters starting at 00:00 and spaced by at least 10 seconds", platform))
 
+    if args.portrait_package:
+        issues.extend(validate_video_routing(markdown, args.portrait_package))
+
     errors = [item for item in issues if item["severity"] == "error"]
     warnings = [item for item in issues if item["severity"] == "warning"]
     report = {
@@ -151,6 +191,8 @@ def main() -> int:
         "warning_count": len(warnings),
         "issues": issues,
     }
+    if args.portrait_package:
+        report["video_masters"] = {label: str(path.resolve()) for label, path in zip(("portrait", "A", "B", "C"), args.portrait_package)}
     rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.json_out is not None:
         args.json_out.parent.mkdir(parents=True, exist_ok=True)
