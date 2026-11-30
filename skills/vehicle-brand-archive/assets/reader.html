@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>车型资料库</title>
+<style>
+:root{color-scheme:light;--paper:#f7f7f2;--surface:#fff;--ink:#17271f;--muted:#526259;--border:#ced7ce;--pale:#eaf1e8;--accent:#205c47;--strong:#163d30;--soft:#edf0e9}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 Inter,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}a{color:var(--accent);text-underline-offset:3px}button,input,select,summary{font:inherit}button,select,summary{cursor:pointer}button,select,input{color:inherit}button{background:white;border:1px solid var(--border);border-radius:5px;padding:7px 14px}button:enabled:hover,summary:hover{background:var(--pale)}button:disabled{opacity:.45;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #bd692d;outline-offset:3px}button.active{background:var(--strong);color:white;border-color:var(--strong)}.shell{max-width:1344px;margin:auto;padding:0 clamp(16px,4.4vw,66px)}
+header{border-bottom:1px solid var(--border);background:#edf2e9}header .shell{padding-top:32px;padding-bottom:29px}.headerrow{display:flex;justify-content:space-between;align-items:start;gap:18px}h1{font-size:clamp(32px,5.4vw,62px);line-height:1.15;letter-spacing:-.045em;margin:8px 0 12px;overflow-wrap:anywhere}#date,#scope,#totals,.muted{color:var(--muted)}#date,#totals{font-size:.85rem}#totals{margin:9px 0 0}#totals:empty{display:none}#scope{max-width:90ch;margin:9px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}#exports{position:relative;flex:none}#exports summary{border:1px solid #acbdaf;border-radius:5px;padding:7px 12px;white-space:nowrap}#exports div{background:var(--surface);border:1px solid var(--border);border-radius:5px;padding:8px;position:absolute;z-index:2;right:0;margin-top:5px;min-width:160px;box-shadow:0 8px 24px #25392e18}#exports a{display:block;text-decoration:none;padding:5px 8px;border-radius:3px}#exports a:hover{background:var(--soft)}
+main{padding-bottom:48px!important}.tabs{display:flex;flex-wrap:wrap;gap:8px;padding:20px 0 16px;border-bottom:1px solid var(--border)}.tabs button{display:flex;gap:7px;align-items:center}.count{font-size:.75rem;font-variant-numeric:tabular-nums;opacity:.82}#tools{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:22px 0 10px}#tools label{display:grid;gap:3px;font-size:.82rem;color:var(--muted)}#tools .search{flex:1;min-width:min(100%,250px)}input,select{background:var(--surface);border:1px solid #aab9ae;border-radius:5px;padding:8px 10px;font-size:1rem;max-width:100%}input[type=search]{width:100%}.filter select{width:100%;max-width:300px}.resultline{display:flex;align-items:baseline;gap:12px;justify-content:space-between;flex-wrap:wrap;margin:12px 0}.resultline h2{font-size:1.25rem;margin:0}#status{color:var(--muted);font-size:.88rem}.list{display:grid;gap:8px}.row,.photo{min-width:0;overflow:hidden;background:var(--surface);border:1px solid var(--border);border-radius:7px}.row{padding:13px 16px}.rowhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}.open{padding:0;border:none;background:transparent;font-weight:630;text-align:left;color:var(--ink);overflow-wrap:anywhere;line-height:1.4}.open:enabled:hover{background:transparent;color:var(--accent);text-decoration:underline}.sub{font-size:.85rem;color:var(--muted);margin:4px 0 0;overflow-wrap:anywhere}.tag{font-size:.75rem;color:var(--muted);border:1px solid var(--border);border-radius:4px;padding:1px 6px;overflow-wrap:anywhere}.meta{margin:7px 0 0;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:.85rem}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(214px,100%),1fr));gap:13px}.phototext{padding:10px 12px}.media{display:flex;align-items:center;justify-content:center;text-align:center;aspect-ratio:3/2;background:#e3e9e0;overflow:hidden;color:var(--muted);font-size:.83rem;width:100%;border:0;border-radius:0;padding:0}.media img{display:block;height:100%;width:100%;object-fit:contain}.photo .open{font-size:.95rem}.empty{border:1px dashed var(--border);background:var(--surface);border-radius:6px;padding:22px;color:var(--muted)}.pager{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px;margin:20px 0}.pager label{font-size:.87rem;color:var(--muted)}.pager input{width:70px;padding:5px 7px;font-variant-numeric:tabular-nums}
+dialog{border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--ink);padding:0;width:min(850px,94vw);max-height:89vh;box-shadow:0 18px 75px #111e1760}dialog::backdrop{background:#14221ac2}.modalhead{display:flex;position:sticky;top:0;z-index:1;align-items:center;justify-content:space-between;gap:12px;background:var(--surface);padding:12px 20px;border-bottom:1px solid var(--border)}.modalhead span{font-size:.86rem;color:var(--muted)}.modalhead button{padding:5px 10px}#detailbody{padding:16px 22px 24px;overflow-wrap:anywhere}#detailbody h2{line-height:1.2;margin:4px 0 12px;font-size:clamp(23px,4vw,34px)}#detailbody h3{margin:21px 0 8px;font-size:1rem}#detailbody p{white-space:pre-wrap}.facts{margin:0;display:grid;grid-template-columns:minmax(80px,150px) minmax(0,1fr);align-items:start}.facts dt,.facts dd{margin:0;padding:6px 0;border-bottom:1px solid var(--soft)}.facts dt{font-size:.86rem;color:var(--muted);padding-right:12px}.facts dd{white-space:pre-wrap}.detailimg{max-width:100%;max-height:54vh;display:block;margin:12px auto;object-fit:contain}.relations{display:grid;gap:6px;list-style:none;margin:0;padding:0}.relations li{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--soft);padding:6px 0}.more{margin-top:8px}.links{display:flex;flex-wrap:wrap;gap:12px}.evidence{margin:5px 0;padding-left:18px}.evidence li{margin:3px 0}.dimwrap{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:7px 9px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top}th{background:var(--soft)}.raw{margin:16px 0}.raw summary{color:var(--accent)}pre{white-space:pre-wrap;word-break:break-word;font:13px/1.5 ui-monospace,monospace;background:var(--soft);padding:10px;border-radius:5px}
+@media(max-width:640px){header .shell{padding-top:19px;padding-bottom:18px}.headerrow{gap:7px;flex-wrap:wrap}#exports summary{font-size:.85rem}.tabs{gap:6px;padding:14px 0}.tabs button{padding:6px 8px;font-size:.87rem}.count{font-size:.7rem}#tools{gap:7px;padding-top:14px}#tools .filter{min-width:0;flex:1}#tools .search{flex-basis:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.phototext{padding:7px}.photo .open{font-size:.85rem}.row{padding:10px 12px}.facts{grid-template-columns:minmax(64px,90px) minmax(0,1fr)}#detailbody{padding:12px}.modalhead{padding:8px 12px}}@media(max-width:330px){.grid{grid-template-columns:1fr}}
+</style>
+<script src="data/catalog.js" defer></script>
+</head>
+<body>
+<header><div class="shell"><div class="headerrow"><div><div id="date"></div><h1 id="title">车型资料库</h1></div>
+<details id="exports"><summary>导出数据</summary><div>
+<a download href="data/records.csv">记录 CSV</a><a download href="data/names.csv">名称 CSV</a><a download href="data/dimensions.csv">尺寸 CSV</a><a download href="data/assets.csv">素材 CSV</a><a download href="data/links.csv">关联 CSV</a><a download href="data/coverage.csv">覆盖范围 CSV</a><a download href="data/archive.sqlite">SQLite 数据库</a></div></details></div><p id="scope"></p><p id="totals"></p></div></header>
+<main class="shell"><nav class="tabs" id="nav" aria-label="资料类型"></nav>
+<div id="tools"><label class="search">搜索<input id="query" type="search" placeholder="输入车型、别名、底盘代号、市场、年份或来源" autocomplete="off"></label>
+<label class="filter" id="filterlabel"><span id="filtertitle">筛选</span><select id="filter"></select></label><button id="clear" type="button">重置</button></div>
+<div class="resultline"><h2 id="heading">车型记录</h2><span id="status" role="status" aria-live="polite"></span></div>
+<section id="results" aria-label="检索结果"></section><div id="pager" class="pager" aria-label="结果分页"></div>
+<noscript>请启用 JavaScript 浏览本地资料。也可从页面顶部导出 CSV 或 SQLite。</noscript></main>
+<dialog id="detail" aria-labelledby="detailtitle"><div class="modalhead"><div><button id="back" type="button" hidden>返回详情</button> <span id="detailtype">记录详情</span></div><button id="close" type="button">关闭</button></div><div id="detailbody"></div></dialog>
+<script>
+'use strict';
+document.addEventListener('DOMContentLoaded', () => {
+  const $ = id => document.getElementById(id);
+  const box = (tag, text, className) => {
+    const item = document.createElement(tag);
+    if (text !== undefined && text !== null) item.textContent = String(text);
+    if (className) item.className = className;
+    return item;
+  };
+  function text(value) {
+    if (value == null) return '';
+    if (Array.isArray(value)) return value.map(text).filter(Boolean).join(' · ');
+    if (typeof value === 'object') return Object.entries(value).map(([k,v]) => k+' '+text(v)).join(' · ');
+    const s=String(value);
+    return /https?:\/\/[^\s/?#]*@/i.test(s) ? '含凭据的地址已隐藏' : s;
+  }
+  function webAddress(raw) {
+    if (typeof raw!=='string' || !/^https?:\/\//i.test(raw) || /[\x00-\x20\\]/.test(raw)) return null;
+    try {
+      const u=new URL(raw);
+      return u.hostname && !u.username && !u.password ? u.href : null;
+    } catch { return null; }
+  }
+  function localAddress(path) {
+    if (typeof path!=='string' || !path || path.startsWith('/') || path.includes(':') ||
+        /[\x00-\x1f\x7f\\]/.test(path) || /^[a-z][\w+.-]*:/i.test(path)) return null;
+    const pieces=path.replace(/^\.\//,'').split('/');
+    if (pieces.some(s=>!s || s==='.' || s==='..' || /^[a-z][\w+.-]*:/i.test(s))) return null;
+    return './'+pieces.map(encodeURIComponent).join('/');
+  }
+  const localFile=a=>a && a.status==='saved' ? localAddress(a.path) : null;
+  const raster=a=>/\.(?:jpe?g|png|avif|webp|gif|bmp|ico)$/i.test(a.path||'');
+  function anchor(label,url,download=false) {
+    const a=box('a',label); a.href=url;
+    if (download) a.download='';
+    else {a.target='_blank';a.rel='noopener noreferrer';a.referrerPolicy='no-referrer';}
+    return a;
+  }
+  function external(parent,label,raw) {
+    const url=webAddress(raw);
+    if (url) parent.append(anchor(label,url));
+  }
+  function action(label,onClick,className) {
+    const btn=box('button',label,className);btn.type='button';btn.addEventListener('click',onClick);return btn;
+  }
+  const arr=v=>Array.isArray(v)?v:[];
+  const db=window.VEHICLE_ARCHIVE;
+  if (!db || !Array.isArray(db.records) || !Array.isArray(db.assets)) {
+    $('tools').hidden=true;
+    $('heading').textContent='无法载入资料';
+    $('results').append(box('p','请确认本页与 data/catalog.js 位于同一套归档目录中，然后重新打开。','empty'));
+    return;
+  }
+  const {meta={},records,assets}=db,coverage=arr(db.coverage),links=arr(db.links);
+  const brand=text(meta.brand), date=text(meta.date);
+  $('title').textContent=brand ? brand+' 车型资料库' : '车型资料库';
+  document.title=$('title').textContent;
+  $('date').textContent=date ? '归档日期　'+date : '';
+  $('scope').textContent=text(meta.scope) || '收录范围以各条来源和覆盖记录为准。';
+  const summary=db.summary||{};
+  const figures=[];
+  if(Number.isSafeInteger(summary.distinct_names))figures.push(summary.distinct_names.toLocaleString('zh-CN')+' 个不同名称（含别名）');
+  if(Number.isSafeInteger(summary.dimensions))figures.push(summary.dimensions.toLocaleString('zh-CN')+' 条尺寸数据');
+  if(Number.isSafeInteger(summary.saved_assets))figures.push(summary.saved_assets.toLocaleString('zh-CN')+' 份本地素材');
+  $('totals').textContent=figures.join('　·　');
+  const recordMap=new Map(records.map(r=>[String(r.id),r])), assetMap=new Map(assets.map(a=>[String(a.id),a]));
+  const byRecord=new Map(),byAsset=new Map();
+  function push(map,key,value) {key=String(key);if(!map.has(key))map.set(key,[]);map.get(key).push(value);}
+  for(const link of links) {
+    if(!link || !recordMap.has(String(link.record_id)) || !assetMap.has(String(link.asset_id)))continue;
+    push(byRecord, link.record_id,link);push(byAsset,link.asset_id,link);
+  }
+  const recordGroup=k=>{
+    const v=String(k||'').toLowerCase();
+    if (/registration|registrations|enrollment|登记|注册/.test(v)) return 'registration';
+    if (/social|platform_lead|社交|社媒/.test(v)) return 'social';
+    return 'models';
+  };
+  const views={
+    models:{label:'车型',heading:'车型记录',rows:records.filter(r=>recordGroup(r.kind)==='models')},
+    photos:{label:'图片',heading:'图片资料',rows:assets.filter(a=>a.kind==='image')},
+    docs:{label:'文档',heading:'文档与网页存档',rows:assets.filter(a=>a.kind!=='image')},
+    registration:{label:'登记',heading:'登记记录',rows:records.filter(r=>recordGroup(r.kind)==='registration')},
+    social:{label:'社交',heading:'社交平台记录',rows:records.filter(r=>recordGroup(r.kind)==='social')},
+    coverage:{label:'覆盖范围',heading:'来源覆盖情况',rows:coverage}
+  };
+  const statusNames={saved:'已保存',link_only:'仅链接',unavailable:'暂不可用'};
+  const typeNames={model:'车型',production:'量产车型',model_family:'车系',variant:'版本',generation:'世代',trim:'配置',edition:'特别版',concept:'概念车',prototype:'原型车',competition:'赛车',registration:'登记',registration_label:'登记名称',social:'社交记录',social_lead:'社交线索',social_post:'社交帖文',image:'图片',pdf:'PDF',document:'文档',text:'文本',snapshot:'网页快照'};
+  const scopes={exact:'对应本条记录',family:'同车系资料',source:'同来源资料'};
+  const sizeNames={length:'车长',width:'车宽',height:'车高',wheelbase:'轴距',track_width:'轮距',front_track:'前轮距',rear_track:'后轮距',ground_clearance:'离地间隙'};
+  const statusName=k=>Object.hasOwn(statusNames,k)?statusNames[k]:text(k);
+  const typeName=k=>Object.hasOwn(typeNames,k)?typeNames[k]:text(k);
+  const scopeName=k=>Object.hasOwn(scopes,k)?scopes[k]:text(k);
+  const assetName=a=>text(a.title||a.name||a.id);
+  const titleOf=(k,obj)=>k==='asset'?assetName(obj):text(obj.name||obj.id);
+  const sections=Object.keys(views);
+  let current='models',page=1,matches=[],detailStack=[];
+  const pageSize=24,searchIndex=new WeakMap(), buttons={};
+  const fmt=n=>n.toLocaleString('zh-CN');
+  function fold(v) {return text(v).normalize('NFKC').toLocaleLowerCase().trim();}
+  function compact(s) {return s.replace(/[\s‐‑–—_\-]+/g,'');}
+  function words(row) {
+    if(searchIndex.has(row))return searchIndex.get(row);
+    const selected=Object.entries(row).filter(([k])=>!['sha256','field_sources','rights_metadata'].includes(k)).map(([,v])=>text(v));
+    if (assetMap.get(String(row.id))===row) {
+      for(const link of byAsset.get(String(row.id))||[]) {
+        const r=recordMap.get(String(link.record_id));
+        selected.push(text([r.name,r.aliases,r.market,r.period,r.family,r.generation,r.chassis]));
+      }
+    }
+    const raw=fold(selected.join(' '));
+    const index=raw+' '+compact(raw);
+    searchIndex.set(row,index);
+    return index;
+  }
+  for(const key of sections) {
+    const v=views[key],btn=action(v.label,()=>{current=key;page=1;buildFilter();refresh();});
+    btn.append(box('span',fmt(v.rows.length),'count'));
+    btn.setAttribute('aria-label',v.label+'，'+fmt(v.rows.length)+' 条');buttons[key]=btn;$('nav').append(btn);
+  }
+  function filterSpec() {
+    if (current==='photos'||current==='docs')return ['保存状态',r=>statusName(r.status)];
+    if (current==='coverage')return ['覆盖状态',r=>text(r.status)];
+    if (current==='registration')return ['市场',r=>text(r.market||r.publisher)];
+    if (current==='social')return ['平台或来源',r=>text(r.platform||r.publisher)];
+    return ['记录类型',r=>typeName(r.kind)];
+  }
+  function buildFilter() {
+    const [label,read]=filterSpec(), options=new Set(views[current].rows.map(read).filter(Boolean));
+    $('filtertitle').textContent=label;
+    const all=box('option','全部');all.value='';$('filter').replaceChildren(all);
+    for(const value of [...options].sort((a,b)=>a.localeCompare(b,'zh-CN'))) {
+      const option=box('option',value);option.value=value;$('filter').append(option);
+    }
+  }
+  function rebuildMatches() {
+    const query=fold($('query').value).split(/\s+/).filter(Boolean), filter=$('filter').value, read=filterSpec()[1];
+    matches=views[current].rows.filter(row=>(!filter||read(row)===filter) &&
+      (!query.length||query.every(q=>{const val=words(row);const short=compact(q);return val.includes(q)||(short&&val.includes(short));})));
+  }
+  function shortRows(row,k) {
+    if(k==='asset')return [typeName(row.kind),statusName(row.status),row.credit||row.publisher];
+    return [row.family,row.generation,row.chassis,row.market,row.period];
+  }
+  const combine=values=>[...new Set(values.map(text).filter(Boolean))].join(' · ');
+  function listRow(row,isAsset) {
+    const parent=box('article',undefined,'row'), header=box('div',undefined,'rowhead'),k=isAsset?'asset':'record';
+    header.append(action(titleOf(k,row),()=>openDetail(k,row),'open'));
+    const label=isAsset?statusName(row.status):typeName(row.kind);
+    if(label) header.append(box('span',label,'tag'));
+    parent.append(header);
+    const summary=combine(shortRows(row,k));if(summary)parent.append(box('p',summary,'sub'));
+    const meta=box('div',undefined,'meta');
+    if (!isAsset && row.publisher) meta.append(box('span',text(row.publisher)));
+    if(isAsset && localFile(row))addLocal(meta,row);
+    external(meta,'来源页',row.source_url);
+    if(meta.childElementCount)parent.append(meta);
+    return parent;
+  }
+  function addLocal(parent,row) {
+    const path=localFile(row);if(!path)return;
+    const inline=raster(row)||/\.(pdf|txt)$/i.test(row.path);
+    parent.append(anchor(inline?'打开本地文件':'下载本地文件',path,!inline));
+  }
+  function photo(row) {
+    const parent=box('article',undefined,'photo'), caption=box('div',undefined,'phototext');
+    const path=localFile(row);
+    if(path&&raster(row)) {
+      const show=action('',()=>openDetail('asset',row),'media');
+      show.setAttribute('aria-label','查看图片详情 '+assetName(row));
+      const img=box('img');img.loading='lazy';img.decoding='async';img.alt=assetName(row);img.src=path;
+      img.addEventListener('error',()=>show.replaceChildren(box('span','预览未能载入')));show.append(img);parent.append(show);
+    } else {
+      const msg=path?'此格式可下载查看':row.status==='saved'?'无可用本地路径':statusName(row.status)||'无本地预览';
+      parent.append(box('div',msg,'media'));
+    }
+    caption.append(action(assetName(row),()=>openDetail('asset',row),'open'));
+    const desc=combine([row.credit,row.rights]);if(desc)caption.append(box('p',desc,'sub'));
+    parent.append(caption);return parent;
+  }
+  function coverageRow(row) {
+    const parent=box('article',undefined,'row'),head=box('div',undefined,'rowhead');
+    head.append(box('strong',text(row.scope||row.publisher||'来源')),box('span',text(row.status),'tag'));parent.append(head);
+    if(row.note)parent.append(box('p',text(row.note),'sub'));
+    if(row.source_url) {const meta=box('div',undefined,'meta');external(meta,'来源页',row.source_url);parent.append(meta);}
+    return parent;
+  }
+  function setPage(value) {
+    if(!Number.isFinite(value))return;
+    page=Math.min(Math.max(1,Math.trunc(value)),Math.max(1,Math.ceil(matches.length/pageSize)));renderPage();
+  }
+  function renderPage() {
+    const n=matches.length,total=Math.max(1,Math.ceil(n/pageSize)),start=(page-1)*pageSize;
+    $('heading').textContent=views[current].heading;
+    $('status').textContent=n?'共 '+fmt(n)+' 条　·　显示 '+fmt(start+1)+'–'+fmt(Math.min(start+pageSize,n)):'共 0 条';
+    const result=$('results');result.replaceChildren();result.className=current==='photos'?'grid':'list';
+    if(!n)result.append(box('div',views[current].rows.length?'没有匹配结果。可修改关键词或重置筛选。':'当前档案未收录这一类资料。','empty'));
+    for(const row of matches.slice(start,start+pageSize))
+      result.append(current==='photos'?photo(row):current==='coverage'?coverageRow(row):listRow(row,current==='docs'));
+    const pg=$('pager');pg.replaceChildren();if(total<2)return;
+    const prev=action('上一页',()=>setPage(page-1)),next=action('下一页',()=>setPage(page+1));
+    prev.disabled=page===1;next.disabled=page===total;
+    const form=box('form'),label=box('label','页码 '),input=box('input');
+    input.type='number';input.min='1';input.max=String(total);input.value=String(page);
+    label.append(input,document.createTextNode(' / '+fmt(total)+' '));const go=box('button','跳转');go.type='submit';form.append(label,go);
+    form.addEventListener('submit',e=>{e.preventDefault();setPage(input.valueAsNumber);});pg.append(prev,form,next);
+  }
+  function refresh() {
+    for(const k of sections){buttons[k].classList.toggle('active',k===current);buttons[k].setAttribute('aria-pressed',String(k===current));}
+    rebuildMatches();page=1;renderPage();
+  }
+  function section(parent,title,child) {parent.append(box('h3',title),child);}
+  function facts(parent,pairs) {
+    const dl=box('dl',undefined,'facts');
+    for(const [k,v] of pairs)if(v!==undefined&&v!==null&&text(v)!=='')dl.append(box('dt',k),box('dd',text(v)));
+    if(dl.childElementCount)parent.append(dl);
+  }
+  function sourceInfo(parent,value) {
+    if(value==null||value==='')return;
+    if(Array.isArray(value)) {
+      const list=box('ul',undefined,'evidence');for(const val of value){const li=box('li');sourceInfo(li,val);if(li.childNodes.length)list.append(li);}
+      if(list.childElementCount)parent.append(list);return;
+    }
+    if(typeof value==='object') {
+      const list=box('ul',undefined,'evidence');
+      for(const [field,val] of Object.entries(value)){const li=box('li');li.append(box('strong',field+'　'));sourceInfo(li,val);list.append(li);}
+      parent.append(list);return;
+    }
+    const u=webAddress(value);
+    if(u)parent.append(anchor('查看来源（'+new URL(u).hostname+'）',u));
+    else parent.append(document.createTextNode(text(value)));
+  }
+  function pdfPath(asset) {
+    if(!asset || asset.kind!=='pdf' || /\.(?:html?|xhtml|mhtml?|svgz?|xml|m?js)$/i.test(asset.path||''))return null;
+    return localFile(asset);
+  }
+  const positivePage=n=>Number.isSafeInteger(n)&&n>0;
+  function documentURL(raw) {
+    return webAddress(raw)?raw.split('#',1)[0]:null;
+  }
+  function dimensionPDF(spec,record) {
+    if(!record)return null;
+    const source=webAddress(spec.source_url);
+    const pageValues=source?new URLSearchParams(new URL(source).hash.slice(1)).getAll('page'):[];
+    const fragmentPage=pageValues.length===1 && /^\d+$/.test(pageValues[0])?Number(pageValues[0]):null;
+    if(spec.asset_id!==undefined && spec.pdf_page!==undefined){
+      const path=pdfPath(assetMap.get(String(spec.asset_id)));
+      if(!path || !positivePage(spec.pdf_page) || (pageValues.length && fragmentPage!==spec.pdf_page))return null;
+      return {path,page:spec.pdf_page};
+    }
+    if(!positivePage(fragmentPage))return null;
+    const base=documentURL(spec.source_url),sourcePathIsPDF=/\.pdf$/i.test(new URL(source).pathname),matches=new Set();
+    for(const rel of byRecord.get(String(record.id))||[]){
+      const asset=assetMap.get(String(rel.asset_id));
+      if(!pdfPath(asset))continue;
+      if(documentURL(asset.original_url)===base || (sourcePathIsPDF && documentURL(asset.source_url)===base))matches.add(asset);
+    }
+    if(matches.size!==1)return null;
+    const [asset]=matches;
+    if(spec.asset_id!==undefined && String(spec.asset_id)!==String(asset.id))return null;
+    const path=pdfPath(asset);
+    return path?{path,page:fragmentPage}:null;
+  }
+  function dimensions(parent,m,recordSource,record) {
+    if(!m || typeof m!=='object'||!Object.keys(m).length)return;
+    const wrap=box('div',undefined,'dimwrap'),table=box('table'),thead=box('thead'),head=box('tr'),body=box('tbody');
+    for(const k of ['尺寸','原始值','毫米','出处'])head.append(box('th',k));
+    thead.append(head);table.append(thead);
+    for(const [key,input] of Object.entries(m)){
+      const tr=box('tr'),v=typeof input==='object'&&input!==null?input:{raw:input},src=box('td');
+      const locator=text(v.locator);if(locator)src.append(document.createTextNode(locator+' '));
+      external(src,v.source_url?'字段来源':'记录来源',v.source_url||recordSource);
+      const pdf=dimensionPDF(v,record);
+      if(pdf)src.append(document.createTextNode(' '),anchor('本地原件第 '+pdf.page+' 页',pdf.path+'#page='+pdf.page));
+      tr.append(box('td',Object.hasOwn(sizeNames,key)?sizeNames[key]:key),box('td',text(v.raw)),box('td',text(v.mm)),src);body.append(tr);
+    }
+    table.append(body);wrap.append(table);section(parent,'尺寸',wrap);
+  }
+  function relations(parent,kind,obj) {
+    const fromRecord=kind==='record',items=(fromRecord?byRecord:byAsset).get(String(obj.id))||[];
+    if(!items.length)return;
+    const list=box('ul',undefined,'relations');section(parent,(fromRecord?'关联素材':'关联记录')+'（'+fmt(items.length)+'）',list);
+    let cursor=0;const more=action('显示更多',add,'more');parent.append(more);
+    function add(){
+      const end=Math.min(cursor+12,items.length);
+      for(;cursor<end;cursor++){
+        const rel=items[cursor],target=fromRecord?assetMap.get(String(rel.asset_id)):recordMap.get(String(rel.record_id)),to=fromRecord?'asset':'record';
+        const li=box('li');li.append(action(titleOf(to,target),()=>openDetail(to,target,true),'open'));
+        if(rel.scope)li.append(box('span',scopeName(rel.scope),'tag'));
+        if(fromRecord && positivePage(rel.pdf_page)){
+          const path=pdfPath(target);
+          if(path)li.append(anchor('打开 PDF 第 '+rel.pdf_page+' 页',path+'#page='+rel.pdf_page));
+        }
+        if(rel.note)li.append(box('span',text(rel.note),'sub'));list.append(li);
+      }
+      more.hidden=cursor>=items.length;
+    } add();
+  }
+  function previewDetail(parent,row) {
+    const path=localFile(row);if(!path||!raster(row))return;
+    const link=anchor('',path),image=box('img');image.className='detailimg';image.alt=assetName(row);image.src=path;
+    image.addEventListener('error',()=>link.replaceChildren(box('span','打开本地图片')));link.append(image);parent.append(link);
+  }
+  function currentDetail() {
+    const [kind,obj]=detailStack[detailStack.length-1],isAsset=kind==='asset',parent=$('detailbody');
+    parent.replaceChildren();$('back').hidden=detailStack.length<=1;
+    $('detailtype').textContent=isAsset?'素材详情':'记录详情';
+    const title=box('h2',titleOf(kind,obj));title.id='detailtitle';parent.append(title);
+    if(isAsset){
+      if(obj.kind==='image')previewDetail(parent,obj);
+      facts(parent,[['类别',typeName(obj.kind)],['保存状态',statusName(obj.status)],['作者 / 署名',obj.credit],['使用许可',obj.rights],
+        ['像素尺寸',obj.width_px&&obj.height_px?obj.width_px+' × '+obj.height_px:undefined],['本地文件',localFile(obj)?obj.path:undefined]]);
+    }else{
+      facts(parent,[['记录类型',typeName(obj.kind)],['其他名称',obj.aliases],['车系',obj.family],['世代',obj.generation],
+        ['底盘 / 代号',obj.chassis],['市场',obj.market],['年代',obj.period],['发布方',obj.publisher]]);
+    }
+    const urls=box('div',undefined,'links');
+    if(isAsset)addLocal(urls,obj);
+    const labels=new Map();
+    function sourceLink(label,raw){
+      const url=webAddress(raw);
+      if(!url)return;
+      if(!labels.has(url))labels.set(url,[]);
+      labels.get(url).push(label);
+    }
+    sourceLink('来源页',obj.source_url);
+    if(isAsset){
+      sourceLink('原始文件',obj.original_url);
+      sourceLink('许可说明',obj.license_url);
+      let number=0;
+      for(const raw of arr(obj.upstream_urls)){
+        const url=webAddress(raw);
+        if(url && !labels.has(url))sourceLink('上游来源 '+(++number)+'（'+new URL(url).hostname+'）',url);
+      }
+    }
+    for(const [url,titles] of labels)urls.append(anchor(titles.join(' / '),url));
+    if(urls.childElementCount)section(parent,'文件与来源',urls);
+    if(obj.description)section(parent,'原始说明',box('p',text(obj.description)));
+    dimensions(parent,obj.dimensions,obj.source_url,isAsset?null:obj);
+    if(obj.field_sources && Object.keys(obj.field_sources).length){
+      const evidence=box('div');sourceInfo(evidence,obj.field_sources);section(parent,'字段出处',evidence);
+    }
+    relations(parent,kind,obj);
+    const raw=box('details',undefined,'raw'),summary=box('summary','查看全部原始字段');
+    const safeJSON=JSON.stringify(obj,(key,val)=>typeof val==='string'?text(val):val,2);raw.append(summary,box('pre',safeJSON));parent.append(raw);
+    $('detail').scrollTop=0;
+  }
+  function openDetail(kind,obj,nested=false){
+    if(!nested)detailStack=[];
+    detailStack.push([kind,obj]);currentDetail();
+    if(!$('detail').open)$('detail').showModal();
+    $('close').focus({preventScroll:true});
+  }
+  $('back').addEventListener('click',()=>{if(detailStack.length>1){detailStack.pop();currentDetail();}});
+  $('close').addEventListener('click',()=>$('detail').close());
+  $('detail').addEventListener('click',e=>{if(e.target!==$('detail'))return;const b=$('detail').getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)$('detail').close();});
+  let timer;
+  $('query').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(refresh,130);});
+  $('filter').addEventListener('change',refresh);
+  $('clear').addEventListener('click',()=>{$('query').value='';$('filter').value='';refresh();$('query').focus();});
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && $('exports').open){$('exports').open=false;return;}
+    if(e.key==='/' && !$('detail').open && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName) && !e.ctrlKey&&!e.metaKey&&!e.altKey) {
+      e.preventDefault();$('query').focus();
+    }
+  });
+  buildFilter();refresh();
+});
+</script>
+</body></html>
