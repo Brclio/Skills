@@ -33,3 +33,9 @@ python3 scripts/verify_archive.py /path/to/brand-archive
 ```
 
 先确认执行脚本的 Python 能导入 Pillow；默认解释器缺少依赖时优先使用本机已有的合适环境。PDF 校验使用 Poppler 的 pdfinfo。对校验发现的漏项修复后重跑。浏览器实测一条历史车、一条地区或年款记录，以及实际存在的本地图片、尺寸来源和文档页码；资料规模较小时从已有条目抽查。确认离线页面能筛选且静态资源均在交付目录。最终给用户图鉴与数据入口、实测数量、去重口径及实际覆盖限制。
+
+## 离线图鉴的视觉设计
+
+最终 HTML 默认使用 [Brclio Design System](https://github.com/Brclio/brclio-design-system) 的 App 型版式。构建脚本直接复制随技能分发的[阅读器模板](assets/reader.html)，可在离线环境中交付。模板从现有来源关联中选取本地图片作封面和缩略图，照片沿用档案记录中的署名与许可；缺少适配图片时使用纯文字排版。
+
+本机装有 `brclio-design-system` 时，按其品牌 DNA、身份、App 场景和 P0 清单核对桌面与手机页面。调整已有图鉴时保留原有的检索、导航、计数、来源和导出行为。
