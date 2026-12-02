@@ -1,4 +1,4 @@
 interface:
   display_name: "汽车品牌车型档案"
-  short_description: "收集汽车品牌的历代车型、市场版本、原始尺寸与实车照片，交付可溯源的离线图鉴"
-  default_prompt: "使用 $vehicle-brand-archive，为我指定的汽车品牌整理在售与历史车型、图片、尺寸和来源，交付离线图鉴与数据库。"
+  short_description: "收集汽车品牌的历代车型、市场版本、原始尺寸与实车照片，交付离线图鉴、设计 DNA 与历史配色研究报告"
+  default_prompt: "使用 $vehicle-brand-archive，为我指定的汽车品牌整理在售与历史车型、图片、尺寸和来源，交付离线图鉴、数据库，以及该品牌设计 DNA 与历史配色的 HTML 和可编辑 PPT。"

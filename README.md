@@ -11,7 +11,7 @@
 
 ## Skills 列表
 
-- [`vehicle-brand-archive`](skills/vehicle-brand-archive/SKILL.md)：按品牌采集在售及历史车型、地区版本、尺寸、图片与原厂资料，逐项保留来源，生成可离线检索的车型档案。
+- [`vehicle-brand-archive`](skills/vehicle-brand-archive/SKILL.md)：按品牌采集在售及历史车型、地区版本、尺寸、图片与原厂资料，逐项保留来源，生成离线车型档案。完整建档还交付品牌设计 DNA、风格分类与历史配色的 HTML 研究报告和可编辑 PPTX，也可单独分析已有档案。
 - `thinking-picture-books`：创作、扩展或修订儿童思维训练绘本，支持照片角色、角色 DNA、年龄与难度配置，默认 32 页、常规最低 30 页；由内置 imagegen 生成完整图文页，并检查题目答案与跨页一致性。在单页图片和全部制作记录之外，默认额外交付整本 PDF。安装、调用、配置示例和交付说明见 [`skills/thinking-picture-books/README.md`](skills/thinking-picture-books/README.md)。
 - `course-local-archive`：将已登录、已购或获授权的课程完整保存为原文 Markdown、HTML、图片、音频、视频与离线阅读网站；保留网页片源、原始 HLS 清单与分片、加密原件和经过验证的实际解密版本，附完整性审计。内置得到适配及旧版 v1 MP4 解密流程；其他平台按已验证适配处理。安装与调用见下方「课程完整离线归档」，工作流见 [`skills/course-local-archive/SKILL.md`](skills/course-local-archive/SKILL.md)。
 - `zhixing-shipinhao-yijiancun`：视频号一键存免邀请码版，将本人发布或已获授权的视频号链接保存为本地 MP4；支持单条、最多 50 条批量、去重、有限并发和结果清单。无需作者侧激活或在线核验，首次仍需本人扫码登录腾讯元宝。安装、调用、排错与实测边界见 [`skills/zhixing-shipinhao-yijiancun/README.md`](skills/zhixing-shipinhao-yijiancun/README.md)。
